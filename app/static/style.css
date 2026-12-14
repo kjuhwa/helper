@@ -117,3 +117,49 @@ summary { cursor: pointer; font-weight: 600; }
   .song { grid-template-columns: 1fr; } .song dd { margin-bottom: 6px; }
   table { display: block; overflow-x: auto; }
 }
+
+/* 유튜브 적용 */
+button.apply { background: #c4302b; }
+button.apply:hover:not(:disabled) { background: #a82824; }
+button.apply:disabled { background: #d9a7a5; cursor: not-allowed; }
+.warn.ok { background: #e8f5e9; border-color: #a5d6a7; color: #1b5e20; }
+
+/* 유튜브 반영 여부 */
+.s-list { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 12px; }
+.s-list li { width: 200px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.s-list video { width: 100%; aspect-ratio: 9/16; background: #000; border-radius: 8px; }
+.s-list .links { display: flex; gap: 8px; flex-wrap: wrap; }
+.s-list .err { color: var(--err); word-break: break-all; }
+#s-status.err { color: var(--err); }
+.lib-crumb { display: flex; gap: 12px; align-items: center; margin: 4px 0 12px; }
+.lib-crumb h2 { margin: 0; font-size: 18px; }
+.lib-crumb-info { min-width: 0; flex: 1; }
+.lib-crumb #lib-apply-all { flex-shrink: 0; }
+#lib-apply-msg.err { color: var(--err); }
+.lib-folder .thumb { position: relative; }
+.lib-folder .lib-title::before { content: "▤ "; color: var(--muted); }
+.lib-item .idx { color: var(--muted); font-size: 13px; min-width: 24px; text-align: right; }
+.lib-badges { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+.status.applied { color: #fff; background: #c4302b; border-color: #c4302b; }
+.status.shorts { color: #fff; background: #7b3fe4; border-color: #7b3fe4; }
+.status.shorts.pending { color: #7b3fe4; background: transparent; border-style: dashed; }
+.status.shorts.scheduled { color: #7b3fe4; background: transparent; }
+.status.shorts.private { color: var(--muted, #888); background: transparent; border-color: var(--line); }
+.status.applied.stale { color: #c4302b; background: transparent; border-style: dashed; }
+#r-applied.stale { color: #c4302b; font-weight: 600; }
+
+/* 보관함 '숏츠' 폴더 */
+.lib-shorts-folder { border-color: var(--accent); }
+.lib-mashup-folder { border-color: #7b3fe4; }
+.lib-style-folder { border-color: #e4793f; }
+.status.shorts.style-tag { background: transparent; }
+.status.shorts.style-loop { color: #1d9e75; border-color: #1d9e75; }
+.status.shorts.style-xedit { color: #2f6fe4; border-color: #2f6fe4; }
+.status.shorts.style-fx { color: #e4793f; border-color: #e4793f; }
+.style-filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.style-filter button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.status.shorts.mashup-tag { color: #7b3fe4; background: transparent; border-color: #7b3fe4; }
+.lib-item .links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.lib-item .short-thumb { width: 72px; aspect-ratio: 9/16; }
+.lib-item .lib-pick { width: auto; flex-shrink: 0; accent-color: var(--accent); transform: scale(1.15); cursor: pointer; }
+#lib-mashup-status.err { color: var(--err); }

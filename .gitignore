@@ -6,3 +6,6 @@ work/
 .pytest_cache/
 data/*
 !data/helper.db
+cookies.txt
+server.log
+.omc/

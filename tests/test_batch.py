@@ -44,3 +44,28 @@ def test_retry_batch_resets_errors():
     assert [j.id for j in jobs.retry_batch(b)] == [a.id]
     assert a.status == "queued" and a.error == "" and c.status == "canceled"
     assert [j.id for j in jobs.retry_batch(b, include_canceled=True)] == [c.id]
+
+
+def test_retry_endpoint_starts_jobs(monkeypatch):
+    """다시 받기는 오류 난 영상을 '대기'로 되돌리고 실제로 실행까지 시켜야 한다 (대기에서 멈추던 버그)."""
+    from fastapi.testclient import TestClient
+    from app import main
+    ran = []
+
+    async def fake_run(job, force=False):
+        ran.append(job.id)
+        job.status = "done"
+
+    monkeypatch.setattr(jobs, "run", fake_run)
+    pl = {"title": "PL", "count": 2, "entries": [{"url": f"https://y/r{i}", "title": f"r{i}"} for i in range(2)]}
+    b = jobs.new_batch("https://y/rpl", "", pl)
+    for jid in b.job_ids:
+        jobs.JOBS[jid].status = "error"
+    with TestClient(main.app) as c:
+        r = c.post(f"/api/batches/{b.id}/retry")
+        assert r.status_code == 200 and r.json()["retried"] == 2
+        for _ in range(50):
+            if len(ran) == 2:
+                break
+            c.get(f"/api/batches/{b.id}")
+    assert sorted(ran) == sorted(b.job_ids)

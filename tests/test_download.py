@@ -7,9 +7,11 @@ from app import download
 class FakeYDL:
     calls = 0
     script = []          # 시도마다 낼 결과: 예외 메시지 또는 None(성공)
+    seen = []            # 시도마다 넘어온 옵션
 
     def __init__(self, opts):
         self.opts = opts
+        FakeYDL.seen.append(opts)
         self.cache = type("C", (), {"remove": lambda self: None})()
 
     def __enter__(self):
@@ -34,6 +36,7 @@ class FakeYDL:
 @pytest.fixture
 def fake(monkeypatch):
     FakeYDL.calls = 0
+    FakeYDL.seen = []
     monkeypatch.setattr(yt_dlp, "YoutubeDL", FakeYDL)
     monkeypatch.setattr(download.time, "sleep", lambda s: None)
     return FakeYDL
@@ -50,6 +53,30 @@ def test_gives_up_after_all_attempts(fake, tmp_path):
     with pytest.raises(download.DownloadError, match="3번 시도"):
         download.download("https://y/v", tmp_path)
     assert fake.calls == 3
+
+
+def test_analysis_keeps_height_cap_and_prefers_sdr(fake, tmp_path):
+    fake.script = [None]
+    download.download("https://y/v", tmp_path)
+    o = fake.seen[-1]
+    assert "height<=720" in o["format"] and o["format_sort"] == [download.SDR]
+
+
+def test_shorts_cap_is_short_side(fake, tmp_path):
+    # 세로 1080x1920 영상이 height<=1080 필터에 걸려 480x854로 떨어지면 안 된다
+    fake.script = [None]
+    download.download("https://y/v", tmp_path, 1080, True)
+    o = fake.seen[-1]
+    assert "height" not in o["format"]
+    assert o["format_sort"] == ["res:1080", download.SDR]
+
+
+def test_last_attempt_drops_quality_cap(fake, tmp_path):
+    fake.script = ["HTTP Error 403: Forbidden"] * 2 + [None]
+    download.download("https://y/v", tmp_path, 1080, True)
+    first, last = fake.seen[0], fake.seen[-1]
+    assert first["format_sort"][0] == "res:1080"
+    assert last["format_sort"] == [download.SDR] and "height" not in last["format"]
 
 
 def test_no_retry_for_private_video(fake, tmp_path):
