@@ -568,7 +568,20 @@ async function loadShortsFolder() {
   $("lib-folder").textContent = SHORTS_KIND[kind];
   $("lib-folder-sum").textContent = shortsSummary(kind, clips);
   $("lib-empty").classList.add("hidden");
-  $("lib-list").replaceChildren(...clips.map(shortCard));
+  // 한꺼번에 1,000개 넘게 그리면 느려서 100개씩 보여 주고 '더 보기'로 이어 붙인다
+  const PAGE = 100;
+  let shown = 0;
+  const more = el("button", { className: "ghost lib-more" });
+  const showMore = () => {
+    const next = clips.slice(shown, shown + PAGE).map(shortCard);
+    shown += next.length;
+    more.before(...next);
+    more.textContent = `더 보기 (${shown} / ${clips.length})`;
+    more.classList.toggle("hidden", shown >= clips.length);
+  };
+  more.addEventListener("click", showMore);
+  $("lib-list").replaceChildren(more);
+  showMore();
   if (kind === "style") $("lib-list").prepend(styleFilterBar(all.filter((c) => STYLE_NAME[c.kind])));
 }
 

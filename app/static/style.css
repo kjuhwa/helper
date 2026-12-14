@@ -163,3 +163,5 @@ button.apply:disabled { background: #d9a7a5; cursor: not-allowed; }
 .lib-item .short-thumb { width: 72px; aspect-ratio: 9/16; }
 .lib-item .lib-pick { width: auto; flex-shrink: 0; accent-color: var(--accent); transform: scale(1.15); cursor: pointer; }
 #lib-mashup-status.err { color: var(--err); }
+
+.lib-more { display: block; width: 100%; margin: 6px 0 16px; padding: 10px; }
